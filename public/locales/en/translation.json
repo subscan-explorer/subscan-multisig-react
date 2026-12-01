@@ -187,7 +187,11 @@
       "talisman": "Talisman",
       "rejected": "The wallet request was rejected.",
       "empty": "Connect a wallet to use extension accounts.",
-      "noAccounts": "The connected wallet has no accounts."
+      "noAccounts": "The connected wallet has no accounts.",
+      "walletconnect": "WalletConnect",
+      "scan": "Scan with a compatible mobile wallet",
+      "unavailable": "WalletConnect is unavailable",
+      "wcFailed": "WalletConnect connection failed or was cancelled. Check your wallet and try again."
     }
   },
   "My Account": "My Account",

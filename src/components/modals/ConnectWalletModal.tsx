@@ -12,7 +12,7 @@ interface ConnectWalletModalProps {
 
 export const ConnectWalletModal = ({ visible, onCancel }: ConnectWalletModalProps) => {
   const { t } = useTranslation();
-  const { network, walletSource, connectWallet, disconnectWallet } = useApi();
+  const { network, networkStatus, walletSource, connectWallet, disconnectWallet } = useApi();
   const mainColor = useMemo(() => getThemeColor(network), [network]);
   const [pending, setPending] = useState<WalletSource | null>(null);
   const installed = useMemo(() => {
@@ -32,17 +32,29 @@ export const ConnectWalletModal = ({ visible, onCancel }: ConnectWalletModalProp
     try {
       if (await connectWallet(source)) onCancel();
     } catch (error) {
-      console.error(error);
-      message.error(t('wallet.connect.rejected'));
+      message.error(t(source === 'walletconnect' ? 'wallet.connect.wcFailed' : 'wallet.connect.rejected'));
     } finally {
       setPending(null);
     }
   };
 
   return (
-    <Modal title={t('wallet.connect.title')} visible={visible} footer={null} onCancel={onCancel} destroyOnClose>
+    <Modal
+      title={t('wallet.connect.title')}
+      visible={visible}
+      footer={null}
+      onCancel={() => {
+        if (pending) disconnectWallet();
+        onCancel();
+      }}
+      destroyOnClose
+    >
+      {/* eslint-disable-next-line complexity */}
       {WALLET_SOURCES.map((source) => {
-        const isInstalled = installed[source];
+        // Wallet availability and the selected/pending actions share one row.
+        const isWalletConnect = source === 'walletconnect';
+        const configured = !isWalletConnect || !!import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
+        const isInstalled = isWalletConnect || installed[source];
         const isSelected = walletSource === source;
 
         return (
@@ -50,7 +62,9 @@ export const ConnectWalletModal = ({ visible, onCancel }: ConnectWalletModalProp
             <div>
               <div className="font-medium">{t(`wallet.connect.${source}`)}</div>
               <div className="text-sm opacity-60">
-                {isInstalled ? t('wallet.connect.installed') : t('wallet.connect.notInstalled')}
+                {isWalletConnect
+                  ? t(configured ? 'wallet.connect.scan' : 'wallet.connect.unavailable')
+                  : t(isInstalled ? 'wallet.connect.installed' : 'wallet.connect.notInstalled')}
               </div>
             </div>
             {isInstalled ? (
@@ -67,7 +81,7 @@ export const ConnectWalletModal = ({ visible, onCancel }: ConnectWalletModalProp
                 <Button
                   type="primary"
                   loading={pending === source}
-                  disabled={pending !== null}
+                  disabled={pending !== null || !configured || (isWalletConnect && networkStatus !== 'success')}
                   style={{ background: mainColor, borderColor: mainColor }}
                   onClick={() => onConnect(source)}
                 >

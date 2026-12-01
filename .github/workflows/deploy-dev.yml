@@ -26,6 +26,8 @@ jobs:
         with:
           context: .
           file: Dockerfile
+          build-args: |
+            VITE_WALLETCONNECT_PROJECT_ID=${{ vars.VITE_WALLETCONNECT_PROJECT_ID }}
           push: true
           tags: quay.io/subscan-explorer/subscan-multisig:sha-${{
             github.event.pull_request.number }}-${{ steps.sha.outputs.substring }}

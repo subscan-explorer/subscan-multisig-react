@@ -4,6 +4,7 @@ import { message } from 'antd';
 import React, { createContext, Dispatch, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { chains } from 'src/config/chains';
+import { enableWalletConnect } from '../wallets/walletConnect';
 import { WalletConnection } from '../wallets/connection';
 import { Action, ConnectStatus, InjectedAccountWithMeta, NetConfigV2, Network } from '../model';
 import { convertToSS58, getInitialSetting, patchUrl } from '../utils';
@@ -231,8 +232,18 @@ export const ApiProvider = ({ children }: React.PropsWithChildren<unknown>) => {
 
   const disconnectWallet = useCallback(() => connection.disconnect(), [connection]);
   const connectWallet = useCallback(
-    (source: WalletSource) => connection.connect(source, () => enableWallet(source)),
-    [connection]
+    (source: WalletSource) =>
+      connection.connect(source, (signal, onDisconnect) => {
+        if (source !== 'walletconnect') return enableWallet(source);
+        if (!api || state.networkStatus !== 'success') throw new Error('Wait for the network connection');
+        return enableWalletConnect(
+          import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || '',
+          api.genesisHash.toHex(),
+          signal,
+          onDisconnect
+        );
+      }),
+    [api, connection, state.networkStatus]
   );
 
   useEffect(() => () => connection.disconnect(), [connection]);

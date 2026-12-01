@@ -11,11 +11,11 @@ type InjectableKeyring = {
 
 export const DAPP_NAME = 'Subscan Multisig';
 
-export const WALLET_SOURCES = ['polkadot-js', 'talisman'] as const;
+export const WALLET_SOURCES = ['polkadot-js', 'talisman', 'walletconnect'] as const;
 
 export type WalletSource = (typeof WALLET_SOURCES)[number];
 
-export const WALLET_INSTALL_URL: Record<WalletSource, string> = {
+export const WALLET_INSTALL_URL: Partial<Record<WalletSource, string>> = {
   'polkadot-js': 'https://polkadot.js.org/extension/',
   talisman: 'https://talisman.xyz/',
 };
