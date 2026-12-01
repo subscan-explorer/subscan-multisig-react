@@ -187,7 +187,11 @@
       "talisman": "Talisman",
       "rejected": "钱包授权被拒绝。",
       "empty": "先连接钱包，才能使用插件里的账户。",
-      "noAccounts": "当前钱包里没有账户。"
+      "noAccounts": "当前钱包里没有账户。",
+      "walletconnect": "WalletConnect",
+      "scan": "使用兼容的手机钱包扫码连接",
+      "unavailable": "WalletConnect 暂不可用",
+      "wcFailed": "WalletConnect 连接失败或已取消，请检查钱包后重试。"
     }
   },
   "My Account": "本地账号",

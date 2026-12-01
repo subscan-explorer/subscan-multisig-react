@@ -33,23 +33,27 @@ This is a React-rewrite of previous Vue [implementation](https://github.com/iter
 
 ### Prerequisites
 
-#### 1.Install chrome extension polkadot.js
+Choose **Connect Wallet**, then select polkadot.js, Talisman, or WalletConnect.
+For WalletConnect, wait for the network to connect, scan the QR code with a compatible
+Substrate wallet, and approve the selected network and accounts. The wallet signs
+transactions; this application never stores private keys. WalletConnect support for
+individual networks depends on the mobile wallet.
 
-This application will not save your account's private key. All extrinsics initiated will be signed through the polkadot.js extension. Make sure you have installed the polkadot.js extension and created an account in it.
+After a reload, select WalletConnect again to reuse an unexpired session for the
+selected network. Changing networks requires a session authorized for that network.
+Disconnecting removes the active session. Closing the QR dialog cancels pairing.
 
-[Download link](https://chrome.google.com/webstore/detail/polkadot%7Bjs%7D-extension/mopnmbcafieddcagagdcbnhejhlodfdd)
+#### WalletConnect configuration
 
-<p align="center">
-  <img src="./docs/1_download.png" style="width:800px";>
-</p>
+Copy `.env.example` to `.env.local` and set `VITE_WALLETCONNECT_PROJECT_ID` to a public
+project ID from [Reown Dashboard](https://dashboard.reown.com/). This is a build-time
+setting. Without it, extension wallets remain available and WalletConnect is disabled.
 
-#### 2.Authorize chrome extension polkadot.js
-
-If you have installed the polkadot.js extension, you will be automatically connected when you enter the page. Please authorize SUBSCAN_Multisig access.
-
-<p align="center">
-  <img src="./docs/2_auth.png" style="width:800px";>
-</p>
+The Docker build accepts the same build argument. All deployment workflows read it
+from the repository Actions variable `VITE_WALLETCONNECT_PROJECT_ID`. Subscan uses the
+same project as SubGov's `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`; no API secret is needed.
+Ensure the project's origin allowlist permits each deployed multisig origin. See the
+[Reown relay documentation](https://docs.reown.com/cloud/relay) for matching rules.
 
 ### Manage multi-sig accounts
 
